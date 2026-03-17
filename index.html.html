@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finanzas Personales — Daniel Brea</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0e17;--s1:#141722;--s2:#1c2030;--s3:#242840;
+  --b1:#2a2f4a;--b2:#353b5e;
+  --tx:#eef0f8;--tx2:#8890b8;--tx3:#555d82;
+  --accent:#5b8af5;--accent2:#3d6fe0;
+  --green:#2ecc8a;--green2:#22a870;
+  --red:#f05252;--red2:#d43d3d;
+  --orange:#f59e0b;--orange2:#d48a09;
+  --purple:#a855f7;--purple2:#8b45d4;
+  --pink:#ec4899;--cyan:#22d3ee;--yellow:#fbbf24;
+  --gold:#f0a500;
+  --r:10px;--r2:14px;--rs:7px;
+}
+html,body{min-height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b1);border-radius:10px}
+
+/* ══ TOP BAR ══ */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:0}
+.tb-brand{padding:0 20px;border-right:1px solid var(--b1);height:100%;display:flex;flex-direction:column;justify-content:center;flex-shrink:0;min-width:200px}
+.tb-brand .name{font-size:0.9rem;font-weight:800;letter-spacing:-0.02em;color:var(--tx)}
+.tb-brand .sub{font-size:0.6rem;color:var(--tx3);letter-spacing:0.06em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-top:1px}
+.tb-clock{padding:0 16px;border-right:1px solid var(--b1);height:100%;display:flex;flex-direction:column;justify-content:center;flex-shrink:0}
+.tb-clock .cl-time{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:600;color:var(--accent);line-height:1}
+.tb-clock .cl-date{font-size:0.62rem;color:var(--tx2);margin-top:2px}
+.tb-fx{padding:0 16px;border-right:1px solid var(--b1);height:100%;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tb-fx label{font-size:0.65rem;color:var(--tx2);white-space:nowrap}
+.tb-fx input{width:68px;background:var(--s3);border:1px solid var(--b1);border-radius:6px;padding:5px 8px;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:600;outline:none;transition:border-color .2s}
+.tb-fx input:focus{border-color:var(--accent)}
+.tb-fx .fx-eq{font-size:0.65rem;color:var(--green);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.tb-right{margin-left:auto;padding:0 20px;height:100%;display:flex;align-items:center;gap:20px;border-left:1px solid var(--b1)}
+.tb-kpi{text-align:right}
+.tb-kpi .kl{font-size:0.57rem;color:var(--tx3);text-transform:uppercase;letter-spacing:0.07em}
+.tb-kpi .kv{font-family:'JetBrains Mono',monospace;font-size:0.9rem;font-weight:700}
+.kv.pos{color:var(--green)}.kv.neg{color:var(--red)}.kv.z{color:var(--tx2)}
+
+/* ══ TABS ══ */
+#tabs{position:fixed;top:52px;left:0;right:0;z-index:199;height:40px;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 16px;overflow-x:auto;gap:2px}
+#tabs::-webkit-scrollbar{display:none}
+.tab{padding:0 14px;height:40px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--tx2);font-family:'Inter',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;transition:all .15s;margin-bottom:-1px}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.6s infinite;display:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ══ LAYOUT ══ */
+.page{display:none;padding:24px;max-width:1080px;margin:92px auto 40px;animation:fadeUp .2s ease}
+.page.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:20px}
+.ph h2{font-size:1.15rem;font-weight:800;letter-spacing:-0.03em}
+.ph p{font-size:0.75rem;color:var(--tx2);margin-top:3px}
+
+/* ══ CARDS / PANELS ══ */
+.panel{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);margin-bottom:16px}
+.phead{padding:13px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.phead h3{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.phead .ptag{font-size:0.63rem;color:var(--tx2);font-family:'JetBrains Mono',monospace}
+.pbody{padding:18px}
+
+/* ══ STAT GRID ══ */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px;margin-bottom:18px}
+.stat{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:14px 15px;position:relative;overflow:hidden;cursor:default}
+.stat:before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.c-green:before{background:var(--green)}.c-red:before{background:var(--red)}
+.c-orange:before{background:var(--orange)}.c-accent:before{background:var(--accent)}
+.c-purple:before{background:var(--purple)}.c-gold:before{background:var(--gold)}
+.c-cyan:before{background:var(--cyan)}.c-pink:before{background:var(--pink)}
+.stl{font-size:.6rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:5px}
+.stv{font-family:'JetBrains Mono',monospace;font-size:1.2rem;font-weight:700;letter-spacing:-.02em}
+.c-green .stv{color:var(--green)}.c-red .stv{color:var(--red)}
+.c-orange .stv{color:var(--orange)}.c-accent .stv{color:var(--accent)}
+.c-purple .stv{color:var(--purple)}.c-gold .stv{color:var(--gold)}
+.c-cyan .stv{color:var(--cyan)}.c-pink .stv{color:var(--pink)}
+.stusd{font-size:.62rem;color:var(--green);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.stsub{font-size:.62rem;color:var(--tx2);margin-top:2px}
+
+/* ══ FORMS ══ */
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.fcol{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.fcol label{font-size:.67rem;font-weight:600;color:var(--tx2);letter-spacing:.03em}
+.fcol input,.fcol select{background:var(--s2);border:1.5px solid var(--b1);border-radius:var(--rs);padding:9px 11px;color:var(--tx);font-family:'Inter',sans-serif;font-size:.84rem;outline:none;transition:border-color .18s;width:100%}
+.fcol input:focus,.fcol select:focus{border-color:var(--accent)}
+.fcol select option{background:var(--s2)}
+.cur-toggle{display:flex;gap:5px;margin-bottom:10px}
+.ctbtn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--b1);background:transparent;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .15s;color:var(--tx2)}
+.ctbtn.usd.sel{background:rgba(46,204,138,.12);border-color:var(--green);color:var(--green)}
+.ctbtn.dop.sel{background:rgba(91,138,245,.12);border-color:var(--accent);color:var(--accent)}
+.preview-line{font-size:.7rem;color:var(--green);font-family:'JetBrains Mono',monospace;min-height:18px;margin-bottom:8px}
+
+/* MAIN BUTTON — full width, clearly visible */
+.addbtn{display:block;width:100%;padding:12px 18px;border:none;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .18s;text-align:center;letter-spacing:.01em;margin-top:2px}
+.addbtn-blue{background:var(--accent);color:#fff}.addbtn-blue:hover{background:var(--accent2)}
+.addbtn-green{background:var(--green);color:#051a10}.addbtn-green:hover{background:var(--green2)}
+.addbtn-orange{background:var(--orange);color:#1a0e00}.addbtn-orange:hover{background:var(--orange2)}
+.addbtn-purple{background:var(--purple);color:#fff}.addbtn-purple:hover{background:var(--purple2)}
+.addbtn-red{background:var(--red);color:#fff}.addbtn-red:hover{background:var(--red2)}
+
+/* ══ ITEMS ══ */
+.elist{margin-top:10px}
+.empt{text-align:center;padding:22px;font-size:.72rem;color:var(--tx3);border:1.5px dashed var(--b1);border-radius:var(--rs)}
+.eitem{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);margin-bottom:6px}
+.eitem .ico{font-size:.95rem;width:26px;text-align:center;flex-shrink:0}
+.eitem .inf{flex:1;min-width:0}
+.eitem .iname{font-size:.82rem;font-weight:600}
+.eitem .imeta{font-size:.62rem;color:var(--tx2);font-family:'JetBrains Mono',monospace;margin-top:1px}
+.eitem .iright{text-align:right;flex-shrink:0}
+.eitem .idop{font-family:'JetBrains Mono',monospace;font-size:.83rem;font-weight:700}
+.eitem .iusd{font-size:.61rem;color:var(--green);font-family:'JetBrains Mono',monospace}
+.eitem .xbtn{background:transparent;border:none;color:var(--tx3);cursor:pointer;padding:4px 6px;border-radius:5px;font-size:.85rem;transition:all .15s;flex-shrink:0}
+.eitem .xbtn:hover{color:var(--red);background:rgba(240,82,82,.1)}
+.badge{display:inline-block;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.b-blue{background:rgba(91,138,245,.15);color:var(--accent)}
+.b-green{background:rgba(46,204,138,.15);color:var(--green)}
+.b-red{background:rgba(240,82,82,.15);color:var(--red)}
+.b-orange{background:rgba(245,158,11,.15);color:var(--orange)}
+.b-purple{background:rgba(168,85,247,.15);color:var(--purple)}
+.b-pink{background:rgba(236,72,153,.15);color:var(--pink)}
+.b-gray{background:rgba(136,144,184,.1);color:var(--tx2)}
+
+/* DEBT CARD */
+.dcard{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);margin-bottom:10px}
+.dcard-head{padding:11px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px}
+.dcard-name{font-weight:700;font-size:.87rem;flex:1}
+.dcard-ts{font-size:.58rem;color:var(--tx3);font-family:'JetBrains Mono',monospace}
+.dcard-body{padding:12px 14px}
+.dpills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.dpill{display:inline-flex;align-items:center;gap:4px;font-size:.63rem;font-weight:500;padding:3px 8px;border-radius:20px;border:1px solid}
+.pp-safe{color:var(--green);border-color:rgba(46,204,138,.3);background:rgba(46,204,138,.06)}
+.pp-warn{color:var(--orange);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06)}
+.pp-crit{color:var(--red);border-color:rgba(240,82,82,.3);background:rgba(240,82,82,.06)}
+.pp-info{color:var(--accent);border-color:rgba(91,138,245,.3);background:rgba(91,138,245,.06)}
+.pp-neu{color:var(--tx2);border-color:var(--b1)}
+.pp-purple{color:var(--purple);border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.06)}
+.dnums{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:8px}
+.dnum{background:var(--s1);border-radius:7px;padding:6px 4px;text-align:center}
+.dnum .dl{font-size:.52rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.dnum .dv{font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:600}
+.dbar{height:4px;background:var(--s3);border-radius:10px;overflow:hidden;margin-bottom:5px}
+.dbar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--red),var(--orange))}
+.dfoot{display:flex;justify-content:space-between}
+.dpct{font-size:.61rem;color:var(--tx2);font-family:'JetBrains Mono',monospace}
+
+/* PRIORITY CARD */
+.pc{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:13px 15px;margin-bottom:8px;border-left:3px solid transparent}
+.pc-crit{border-left-color:var(--red);background:rgba(240,82,82,.04)}
+.pc-warn{border-left-color:var(--orange);background:rgba(245,158,11,.04)}
+.pc-info{border-left-color:var(--accent);background:rgba(91,138,245,.04)}
+.pc-purple{border-left-color:var(--purple);background:rgba(168,85,247,.04)}
+.pc-ok{border-left-color:var(--green);background:rgba(46,204,138,.04)}
+.pc-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pc-name{font-size:.88rem;font-weight:700;flex:1}
+.pc-txt{font-size:.75rem;color:var(--tx2);line-height:1.75}
+.pc-txt strong{color:var(--tx)}
+.pc-foot{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px solid var(--b1)}
+.pcs .psl{font-size:.53rem;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1px}
+.pcs .psv{font-family:'JetBrains Mono',monospace;font-size:.79rem;font-weight:600}
+
+/* STRATEGY ITEMS */
+.stog{display:flex;gap:8px;margin-bottom:14px}
+.sopt{flex:1;padding:9px;background:var(--s2);border:1.5px solid var(--b1);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:.76rem;font-weight:600;color:var(--tx2);cursor:pointer;transition:all .16s;text-align:center}
+.sopt.on{border-color:var(--accent);background:rgba(91,138,245,.1);color:var(--accent)}
+.sitem{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--b1)}
+.sitem:last-child{border-bottom:none}
+.sn{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;background:var(--s2);border:1.5px solid var(--b1);color:var(--tx2);flex-shrink:0}
+.sn.f{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sinfo{flex:1}.sname{font-size:.82rem;font-weight:600}
+.sdet{font-size:.62rem;color:var(--tx2);font-family:'JetBrains Mono',monospace;margin-top:1px}
+.st{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;color:var(--accent)}
+
+/* CHARTS */
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px}
+.cbox{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r2);padding:15px}
+.cbox h4{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2);margin-bottom:11px}
+.cwrap{position:relative;height:190px}
+
+/* ALERTS */
+.alert{border-radius:var(--r);padding:13px 15px;margin-top:11px}
+.a-blue{background:rgba(91,138,245,.08);border:1px solid rgba(91,138,245,.22)}
+.a-green{background:rgba(46,204,138,.08);border:1px solid rgba(46,204,138,.22)}
+.a-red{background:rgba(240,82,82,.08);border:1px solid rgba(240,82,82,.22)}
+.a-purple{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.22)}
+.a-gold{background:rgba(240,165,0,.08);border:1px solid rgba(240,165,0,.22)}
+.atitle{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.a-blue .atitle{color:var(--accent)}.a-green .atitle{color:var(--green)}
+.a-red .atitle{color:var(--red)}.a-purple .atitle{color:var(--purple)}
+.a-gold .atitle{color:var(--gold)}
+.abody{font-size:.75rem;color:var(--tx2);line-height:1.72}
+.abody strong{color:var(--tx)}
+
+/* DIVIDER */
+.sdiv{display:flex;align-items:center;gap:9px;margin:16px 0 10px}
+.sdiv span{font-size:.61rem;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.sdiv::before,.sdiv::after{content:'';flex:1;height:1px;background:var(--b1)}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:.57rem;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.08em;padding:6px 9px;text-align:left;border-bottom:1px solid var(--b1)}
+.tbl td{font-size:.73rem;padding:8px 9px;border-bottom:1px solid rgba(42,47,74,.5);font-family:'JetBrains Mono',monospace}
+.tbl td.tn{font-family:'Inter',sans-serif;font-weight:500;font-size:.77rem}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.012)}
+
+/* SAVINGS PAGE */
+.sav-ring{width:160px;height:160px;position:relative;flex-shrink:0}
+.sav-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace}
+.sav-pct{font-size:1.6rem;font-weight:700;color:var(--gold)}
+.sav-lbl{font-size:.6rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}
+.sav-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sav-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:14px 16px}
+.sav-card .sc-l{font-size:.62rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.sav-card .sc-v{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700}
+.goal-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);margin-bottom:6px}
+.goal-info{flex:1}
+.goal-name{font-size:.82rem;font-weight:600}
+.goal-meta{font-size:.63rem;color:var(--tx2);font-family:'JetBrains Mono',monospace}
+.goal-prog{height:4px;background:var(--s3);border-radius:10px;overflow:hidden;margin-top:6px}
+.goal-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--green))}
+
+/* CAT CHIPS */
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.cchip{padding:5px 10px;border-radius:20px;font-size:.71rem;font-weight:600;cursor:pointer;border:1.5px solid var(--b1);background:var(--s2);color:var(--tx2);transition:all .14s}
+.cchip:hover{color:var(--tx)}
+.cchip.sel{border-color:var(--accent);background:rgba(91,138,245,.12);color:var(--accent)}
+
+/* FLUJO PROYECTADO */
+.flow-item{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);margin-bottom:5px}
+.flow-date{font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;min-width:80px;flex-shrink:0}
+.flow-info{flex:1}
+.flow-name{font-size:.8rem;font-weight:600}
+.flow-type{font-size:.61rem;color:var(--tx2)}
+.flow-amt{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;text-align:right}
+
+/* QUICK LISTS */
+.qlists{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+
+/* DEBT SUBCATEGORY SELECTOR */
+.debt-tabs{display:flex;gap:6px;margin-bottom:14px}
+.dtab{padding:7px 15px;border-radius:20px;border:1.5px solid var(--b1);background:transparent;font-size:.75rem;font-weight:600;color:var(--tx2);cursor:pointer;transition:all .15s}
+.dtab.on{border-color:var(--accent);background:rgba(91,138,245,.1);color:var(--accent)}
+
+/* DTI METER */
+.dti-bar{height:8px;background:var(--s3);border-radius:10px;overflow:hidden;margin-top:6px}
+.dti-fill{height:100%;border-radius:10px;transition:width .5s}
+
+@media(max-width:768px){
+  .charts2,.qlists{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .dnums{grid-template-columns:repeat(3,1fr)}
+  .tb-fx{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP BAR ═══ -->
+<div id="topbar">
+  <div class="tb-brand">
+    <div class="name">Finanzas Personales</div>
+    <div class="sub">Daniel Brea</div>
+  </div>
+  <div class="tb-clock">
+    <div class="cl-time" id="clTime">00:00:00</div>
+    <div class="cl-date" id="clDate">—</div>
+  </div>
+  <div class="tb-fx">
+    <label>1 USD =</label>
+    <input type="number" id="fxIn" value="60" min="1" step="0.5" oninput="onFX()">
+    <span style="font-size:.65rem;color:var(--tx2)">RD$</span>
+    <span class="fx-eq" id="fxEq">= RD$60.00</span>
+  </div>
+  <div class="tb-right">
+    <div class="tb-kpi">
+      <div class="kl">Flujo libre</div>
+      <div class="kv z" id="tbFlujo">RD$0</div>
+    </div>
+    <div class="tb-kpi">
+      <div class="kl">DTI</div>
+      <div class="kv z" id="tbDTI">0%</div>
+    </div>
+    <div class="tb-kpi">
+      <div class="kl">Interés/mes</div>
+      <div class="kv z" id="tbInt">RD$0</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TABS ═══ -->
+<div id="tabs">
+  <button class="tab on" onclick="goTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab" onclick="goTab('ingresos',this)">💵 Ingresos</button>
+  <button class="tab" onclick="goTab('egresos',this)">🧾 Egresos</button>
+  <button class="tab" onclick="goTab('deudas',this)">💳 Deudas <span class="tdot" id="dDot"></span></button>
+  <button class="tab" onclick="goTab('pagarhoy',this)">🎯 Pagar Hoy <span class="tdot" id="phDot"></span></button>
+  <button class="tab" onclick="goTab('estrategia',this)">🗺️ Estrategia</button>
+  <button class="tab" onclick="goTab('ahorro',this)">🏦 Ahorro</button>
+  <button class="tab" onclick="goTab('proyeccion',this)">📅 Proyección</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     DASHBOARD
+══════════════════════════════════════ -->
+<div id="pg-dashboard" class="page on">
+  <div class="ph"><h2>Dashboard</h2><p>Todo expresado en DOP — actualizado en tiempo real</p></div>
+
+  <div class="stats" id="dashStats">
+    <div class="stat c-accent"><div class="stl">Tasa del dólar hoy</div><div class="stv" id="dsFX">RD$60.00</div><div class="stsub">1 USD</div></div>
+    <div class="stat c-green"><div class="stl">Ingresos del mes</div><div class="stv" id="dsInc">RD$0</div><div class="stusd" id="dsIncUSD">$0.00 USD</div><div class="stsub" id="dsIncSub">0 fuentes</div></div>
+    <div class="stat c-red"><div class="stl">Egresos del mes</div><div class="stv" id="dsExp">RD$0</div><div class="stusd" id="dsExpUSD">$0.00 USD</div><div class="stsub" id="dsExpSub">0 gastos</div></div>
+    <div class="stat c-orange"><div class="stl">Total adeudado</div><div class="stv" id="dsDebt">RD$0</div><div class="stusd" id="dsDebtUSD">$0.00 USD</div><div class="stsub" id="dsDebtSub">0 deudas</div></div>
+    <div class="stat c-cyan"><div class="stl">Flujo libre</div><div class="stv" id="dsFlujo">RD$0</div><div class="stusd" id="dsFlujoUSD">$0.00 USD</div></div>
+    <div class="stat c-gold"><div class="stl">Ahorro acumulado</div><div class="stv" id="dsAhorro">RD$0</div><div class="stusd" id="dsAhorroUSD">$0.00 USD</div></div>
+    <div class="stat c-purple"><div class="stl">Reserva impuestos</div><div class="stv" id="dsImp">RD$0</div><div class="stusd" id="dsImpUSD">$0.00 USD</div><div class="stsub" id="dsImpSub">0 obligaciones</div></div>
+    <div class="stat c-pink"><div class="stl">Interés total/mes</div><div class="stv" id="dsIntMes">RD$0</div><div class="stsub" id="dsDTI">DTI: 0%</div></div>
+  </div>
+
+  <!-- DTI METER -->
+  <div class="panel" style="margin-bottom:16px;">
+    <div class="pbody" style="padding:14px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:.72rem;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;">Deuda-to-Income (DTI)</span>
+        <span id="dtiPct" style="font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;color:var(--green);">0%</span>
+      </div>
+      <div class="dti-bar"><div class="dti-fill" id="dtiFill" style="width:0%;background:var(--green)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:.6rem;color:var(--tx3);margin-top:4px;font-family:'JetBrains Mono',monospace;">
+        <span>0% Óptimo</span><span>35% Límite recomendado</span><span>50%+ Riesgo</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="charts2">
+    <div class="cbox"><h4>Flujo mensual (DOP)</h4><div class="cwrap"><canvas id="cFlow"></canvas></div></div>
+    <div class="cbox"><h4>Distribución deudas</h4><div class="cwrap"><canvas id="cDebt"></canvas></div></div>
+  </div>
+  <div class="charts2">
+    <div class="cbox"><h4>Egresos por categoría</h4><div class="cwrap"><canvas id="cCats"></canvas></div></div>
+    <div class="cbox"><h4>Tasas de interés (%)</h4><div class="cwrap"><canvas id="cRates"></canvas></div></div>
+  </div>
+
+  <div class="qlists">
+    <div class="panel"><div class="phead"><h3>Top Ingresos</h3></div><div class="pbody" style="padding:10px" id="dlInc"><div class="empt">Sin ingresos</div></div></div>
+    <div class="panel"><div class="phead"><h3>Top Egresos</h3></div><div class="pbody" style="padding:10px" id="dlExp"><div class="empt">Sin egresos</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     INGRESOS
+══════════════════════════════════════ -->
+<div id="pg-ingresos" class="page">
+  <div class="ph"><h2>💵 Ingresos</h2><p>Ingresos recurrentes y únicos — en USD o DOP</p></div>
+
+  <!-- INGRESO FIJO -->
+  <div class="panel">
+    <div class="phead"><h3>Ingreso Fijo (Recurrente)</h3><span class="ptag">Se suma todos los meses</span></div>
+    <div class="pbody">
+      <div class="cur-toggle">
+        <button class="ctbtn dop sel" id="ifCurDOP" onclick="setCur('if','DOP')">🇩🇴 DOP</button>
+        <button class="ctbtn usd" id="ifCurUSD" onclick="setCur('if','USD')">🇺🇸 USD</button>
+      </div>
+      <div class="frow">
+        <div class="fcol"><label>Descripción</label><input type="text" id="ifName" placeholder="Ej: Salario MANA Agency, Freelance..."></div>
+        <div class="fcol" style="max-width:150px"><label id="ifAmtLbl">Monto (RD$)</label><input type="number" id="ifAmt" placeholder="0.00" min="0" oninput="prevIF()"></div>
+        <div class="fcol" style="max-width:160px"><label>Frecuencia</label>
+          <select id="ifFreq" onchange="prevIF()">
+            <option value="mensual">Mensual</option>
+            <option value="quincenal">Quincenal (×2)</option>
+            <option value="semanal">Semanal (×4.33)</option>
+            <option value="anual">Anual (÷12)</option>
+          </select>
+        </div>
+      </div>
+      <div class="preview-line" id="ifPrev"></div>
+      <button class="addbtn addbtn-green" onclick="addIF()">✚ Agregar Ingreso Fijo</button>
+    </div>
+  </div>
+
+  <!-- INGRESO ÚNICO -->
+  <div class="panel">
+    <div class="phead"><h3>Ingreso Único (No recurrente)</h3><span class="ptag">No suma al flujo mensual habitual</span></div>
+    <div class="pbody">
+      <div class="cur-toggle">
+        <button class="ctbtn dop sel" id="iuCurDOP" onclick="setCur('iu','DOP')">🇩🇴 DOP</button>
+        <button class="ctbtn usd" id="iuCurUSD" onclick="setCur('iu','USD')">🇺🇸 USD</button>
+      </div>
+      <div class="frow">
+        <div class="fcol"><label>Descripción</label><input type="text" id="iuName" placeholder="Ej: Bono puntual, Venta, Proyecto freelance..."></div>
+        <div class="fcol" style="max-width:150px"><label id="iuAmtLbl">Monto (RD$)</label><input type="number" id="iuAmt" placeholder="0.00" min="0" oninput="prevIU()"></div>
+        <div class="fcol" style="max-width:150px"><label>Fecha recibido</label><input type="date" id="iuDate"></div>
+      </div>
+      <div class="preview-line" id="iuPrev"></div>
+      <button class="addbtn addbtn-blue" onclick="addIU()">✚ Agregar Ingreso Único</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><h3>Todos los ingresos</h3><span class="ptag" id="incTotalTag">Mensual recurrente: RD$0</span></div>
+    <div class="pbody" style="padding:10px"><div class="elist" id="incList"><div class="empt">Sin ingresos registrados</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     EGRESOS
+══════════════════════════════════════ -->
+<div id="pg-egresos" class="page">
+  <div class="ph"><h2>🧾 Egresos</h2><p>Gastos fijos y únicos por categoría</p></div>
+
+  <!-- GASTO FIJO -->
+  <div class="panel">
+    <div class="phead"><h3>Gasto Fijo (Mensual)</h3><span class="ptag">Se descuenta todos los meses</span></div>
+    <div class="pbody">
+      <div style="margin-bottom:10px;">
+        <div style="font-size:.67rem;font-weight:600;color:var(--tx2);margin-bottom:7px;letter-spacing:.04em;">TIPO DE GASTO</div>
+        <div class="cats" id="catGF"></div>
+      </div>
+      <div class="cur-toggle">
+        <button class="ctbtn dop sel" id="gfCurDOP" onclick="setCur('gf','DOP')">🇩🇴 DOP</button>
+        <button class="ctbtn usd" id="gfCurUSD" onclick="setCur('gf','USD')">🇺🇸 USD</button>
+      </div>
+      <div class="frow">
+        <div class="fcol"><label>Descripción</label><input type="text" id="gfName" placeholder="Ej: Alquiler, Netflix, Gasolina..."></div>
+        <div class="fcol" style="max-width:140px"><label>Tipo monto</label>
+          <select id="gfType" onchange="toggleGFRange()">
+            <option value="fijo">Monto exacto</option>
+            <option value="rango">Rango min/máx</option>
+          </select>
+        </div>
+        <div class="fcol" style="max-width:140px" id="gfAmtWrap"><label id="gfAmtLbl">Monto (RD$)</label><input type="number" id="gfAmt" placeholder="0.00" min="0"></div>
+        <div class="fcol" style="max-width:120px;display:none" id="gfMinWrap"><label>Mínimo (RD$)</label><input type="number" id="gfMin" placeholder="0" min="0"></div>
+        <div class="fcol" style="max-width:120px;display:none" id="gfMaxWrap"><label>Máximo (RD$)</label><input type="number" id="gfMax" placeholder="0" min="0"></div>
+      </div>
+      <button class="addbtn addbtn-orange" onclick="addGF()">✚ Agregar Gasto Fijo</button>
+    </div>
+  </div>
+
+  <!-- GASTO ÚNICO -->
+  <div class="panel">
+    <div class="phead"><h3>Gasto Único / Eventual</h3><span class="ptag">No afecta el mes habitual</span></div>
+    <div class="pbody">
+      <div style="margin-bottom:10px;">
+        <div style="font-size:.67rem;font-weight:600;color:var(--tx2);margin-bottom:7px;letter-spacing:.04em;">TIPO DE GASTO</div>
+        <div class="cats" id="catGU"></div>
+      </div>
+      <div class="cur-toggle">
+        <button class="ctbtn dop sel" id="guCurDOP" onclick="setCur('gu','DOP')">🇩🇴 DOP</button>
+        <button class="ctbtn usd" id="guCurUSD" onclick="setCur('gu','USD')">🇺🇸 USD</button>
+      </div>
+      <div class="frow">
+        <div class="fcol"><label>Descripción</label><input type="text" id="guName" placeholder="Ej: Reparación carro, Regalo, Viaje..."></div>
+        <div class="fcol" style="max-width:140px"><label id="guAmtLbl">Monto (RD$)</label><input type="number" id="guAmt" placeholder="0.00" min="0"></div>
+        <div class="fcol" style="max-width:150px"><label>Fecha del gasto</label><input type="date" id="guDate"></div>
+      </div>
+      <button class="addbtn addbtn-red" onclick="addGU()">✚ Agregar Gasto Único</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><h3>Todos los egresos</h3><span class="ptag" id="expTotalTag">Fijos: RD$0/mes</span></div>
+    <div class="pbody" style="padding:10px"><div class="elist" id="expList"><div class="empt">Sin egresos registrados</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DEUDAS
+══════════════════════════════════════ -->
+<div id="pg-deudas" class="page">
+  <div class="ph"><h2>💳 Deudas</h2><p>Préstamos, tarjetas e impuestos</p></div>
+
+  <div class="panel">
+    <div class="phead"><h3>Registrar deuda</h3><span class="ptag">Timestamp automático al registrar</span></div>
+    <div class="pbody">
+      <!-- TIPO DE DEUDA -->
+      <div class="debt-tabs">
+        <button class="dtab on" id="dtPrest" onclick="setDT('prestamo')">🏦 Préstamo</button>
+        <button class="dtab" id="dtTarj" onclick="setDT('tarjeta')">💳 Tarjeta</button>
+        <button class="dtab" id="dtImp" onclick="setDT('impuesto')">🏛️ Impuesto</button>
+      </div>
+
+      <div class="cur-toggle">
+        <button class="ctbtn dop sel" id="dCurDOP" onclick="setCur('d','DOP')">🇩🇴 DOP</button>
+        <button class="ctbtn usd" id="dCurUSD" onclick="setCur('d','USD')">🇺🇸 USD</button>
+      </div>
+
+      <!-- CAMPOS COMUNES -->
+      <div class="frow">
+        <div class="fcol"><label>Nombre / Entidad</label><input type="text" id="dName" placeholder="Ej: Préstamo BHD, Tarjeta Visa Popular..."></div>
+        <div class="fcol" style="max-width:150px"><label id="dAmtLbl">Saldo actual (RD$)</label><input type="number" id="dAmt" placeholder="0.00" min="0"></div>
+      </div>
+
+      <!-- PRÉSTAMO -->
+      <div id="dfPrestamo">
+        <div class="frow">
+          <div class="fcol" style="max-width:130px"><label>Tasa anual (%)</label><input type="number" id="dRate" placeholder="Ej: 18.5" min="0" step="0.1"></div>
+          <div class="fcol" style="max-width:140px"><label>Pago mínimo (RD$)</label><input type="number" id="dMin" placeholder="0.00" min="0"></div>
+          <div class="fcol" style="max-width:110px"><label>Día de pago</label><input type="number" id="dDia" placeholder="Ej: 5" min="1" max="31"></div>
+        </div>
+      </div>
+
+      <!-- TARJETA -->
+      <div id="dfTarjeta" style="display:none">
+        <div class="frow">
+          <div class="fcol" style="max-width:130px"><label>Tasa anual (%)</label><input type="number" id="tRate" placeholder="Ej: 36.5" min="0" step="0.1"></div>
+          <div class="fcol" style="max-width:130px"><label>Pago mínimo (RD$)</label><input type="number" id="tMin" placeholder="0.00" min="0"></div>
+          <div class="fcol" style="max-width:110px"><label>Fecha de corte</label><input type="number" id="tCorte" placeholder="Día 1-31" min="1" max="31"></div>
+          <div class="fcol" style="max-width:110px"><label>Últ. día de pago</label><input type="number" id="tDue" placeholder="Día 1-31" min="1" max="31"></div>
+          <div class="fcol" style="max-width:140px"><label>Límite (RD$)</label><input type="number" id="tLimit" placeholder="Opcional" min="0"></div>
+        </div>
+      </div>
+
+      <!-- IMPUESTO -->
+      <div id="dfImpuesto" style="display:none">
+        <div style="background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);border-radius:8px;padding:11px 13px;margin-bottom:10px;">
+          <div style="font-size:.62rem;color:var(--purple);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;">📅 Fecha específica de vencimiento</div>
+          <div class="frow" style="margin-bottom:0">
+            <div class="fcol"><label>Mes de vencimiento</label>
+              <select id="iMes">
+                <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+              </select>
+            </div>
+            <div class="fcol" style="max-width:110px"><label>Día del mes</label><input type="number" id="iDia" placeholder="Ej: 30" min="1" max="31" value="30"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="addbtn addbtn-blue" id="dAddBtn" onclick="addDebt()">✚ Registrar Préstamo</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="phead"><h3>Deudas registradas</h3><span class="ptag" id="debtTotalTag">Total: RD$0</span></div>
+    <div class="pbody" style="padding:10px"><div class="elist" id="debtList"><div class="empt">Sin deudas registradas</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGAR HOY
+══════════════════════════════════════ -->
+<div id="pg-pagarhoy" class="page">
+  <div class="ph"><h2>🎯 Pagar Hoy</h2><p id="phSub">Prioridades basadas en la fecha de hoy</p></div>
+  <div id="phContent"><div class="empt">Registra deudas para ver el análisis</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ESTRATEGIA
+══════════════════════════════════════ -->
+<div id="pg-estrategia" class="page">
+  <div class="ph"><h2>🗺️ Estrategia de Pago</h2><p>Plan óptimo para eliminar todas tus deudas</p></div>
+  <div class="panel">
+    <div class="pbody">
+      <div class="stog">
+        <button class="sopt on" id="bSnow" onclick="setStrat('snowball')">❄️ Snowball<br><small style="font-weight:400;opacity:.7">Menor saldo primero</small></button>
+        <button class="sopt" id="bAval" onclick="setStrat('avalanche')">🌊 Avalanche<br><small style="font-weight:400;opacity:.7">Mayor interés primero</small></button>
+      </div>
+      <div class="frow" style="margin-bottom:0">
+        <div class="fcol" style="max-width:220px"><label>Pago extra mensual (RD$)</label><input type="number" id="extraPay" placeholder="0.00" min="0" oninput="renderStrat()"></div>
+      </div>
+    </div>
+  </div>
+  <div id="stratContent"><div class="empt">Agrega deudas para ver tu plan</div></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     AHORRO
+══════════════════════════════════════ -->
+<div id="pg-ahorro" class="page">
+  <div class="ph"><h2>🏦 Ahorro</h2><p>Del flujo libre disponible — configura tu porcentaje de ahorro</p></div>
+
+  <!-- CONFIGURAR % -->
+  <div class="panel">
+    <div class="phead"><h3>Configuración de Ahorro</h3></div>
+    <div class="pbody">
+      <div class="frow" style="align-items:flex-start;">
+        <div class="fcol" style="max-width:180px">
+          <label>Porcentaje a ahorrar</label>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+            <input type="range" id="savPct" min="5" max="80" value="50" step="5" oninput="updateSavPct()" style="flex:1;accent-color:var(--gold)">
+            <span id="savPctVal" style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--gold);min-width:40px;">50%</span>
+          </div>
+        </div>
+        <div class="fcol" style="max-width:240px">
+          <label>Meta de fondo de emergencia (RD$)</label>
+          <input type="number" id="emFund" placeholder="Ej: 300000" min="0" oninput="renderSavings()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUMEN AHORRO -->
+  <div id="savSummary"></div>
+
+  <!-- METAS DE AHORRO -->
+  <div class="panel">
+    <div class="phead"><h3>Metas de Ahorro</h3><span class="ptag" id="savGoalTag">0 metas</span></div>
+    <div class="pbody">
+      <div class="frow">
+        <div class="fcol"><label>Nombre de la meta</label><input type="text" id="goalName" placeholder="Ej: Fondo emergencia, MacBook, Vacaciones..."></div>
+        <div class="fcol" style="max-width:150px"><label>Meta (RD$)</label><input type="number" id="goalTarget" placeholder="0.00" min="0"></div>
+        <div class="fcol" style="max-width:150px"><label>Ahorrado hasta hoy (RD$)</label><input type="number" id="goalSaved" placeholder="0.00" min="0"></div>
+      </div>
+      <button class="addbtn addbtn-blue" onclick="addGoal()">✚ Agregar Meta</button>
+      <div class="elist" id="goalList" style="margin-top:12px"><div class="empt">Sin metas de ahorro</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PROYECCIÓN (FLUJO 30/60/90 días)
+══════════════════════════════════════ -->
+<div id="pg-proyeccion" class="page">
+  <div class="ph"><h2>📅 Flujo Proyectado</h2><p>Próximos 30, 60 y 90 días — qué vence y si tu ingreso lo cubre</p></div>
+  <div id="projContent"><div class="empt">Registra ingresos y deudas para ver la proyección</div></div>
+</div>
+
+<script>
+// ══ STATE ══════════════════════════════
+let incFijos=[], incUnicos=[], expFijos=[], expUnicos=[], debts=[], goals=[];
+let FX=60, strat='snowball', savPct=50;
+let curIF='DOP', curIU='DOP', curGF='DOP', curGU='DOP', curD='DOP';
+let selCatGF='otro', selCatGU='otro', debtType='prestamo';
+
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS_ES=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const CATS=[
+  {id:'vivienda',i:'🏠',l:'Vivienda'},{id:'supermercado',i:'🛒',l:'Supermercado'},
+  {id:'restaurante',i:'🍽️',l:'Restaurante'},{id:'transporte',i:'🚗',l:'Transporte'},
+  {id:'gasolina',i:'⛽',l:'Gasolina'},{id:'salud',i:'🏥',l:'Salud'},
+  {id:'educacion',i:'📚',l:'Educación'},{id:'entretenimiento',i:'🎭',l:'Entretenim.'},
+  {id:'servicios',i:'💡',l:'Servicios'},{id:'suscripciones',i:'📱',l:'Suscripciones'},
+  {id:'ropa',i:'👕',l:'Ropa'},{id:'belleza',i:'💅',l:'Belleza'},
+  {id:'gym',i:'💪',l:'Gym'},{id:'otro',i:'📦',l:'Otro'},
+];
+const CMAP={}; CATS.forEach(c=>CMAP[c.id]=c);
+
+// ══ CLOCK ══════════════════════════════
+function tick(){
+  const n=new Date(), pad=x=>String(x).padStart(2,'0');
+  document.getElementById('clTime').textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  document.getElementById('clDate').textContent=`${DIAS_ES[n.getDay()]}, ${n.getDate()} ${MESES[n.getMonth()]} ${n.getFullYear()}`;
+}
+setInterval(tick,1000); tick();
+
+// ══ HELPERS ══════════════════════════
+function fxV(){ return FX; }
+function rd(n,c){ return c==='USD'?n*FX:n; }
+function usd(n){ return n/FX; }
+function fRD(n){ return 'RD$'+Math.round(n).toLocaleString('es-DO'); }
+function fUSD(n){ return '$'+Number(n).toFixed(2); }
+function fPct(n){ return Number(n).toFixed(1)+'%'; }
+function now(){ const n=new Date(); return `${n.getDate()}/${n.getMonth()+1}/${n.getFullYear()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`; }
+function toMo(a,f){ return f==='quincenal'?a*2:f==='semanal'?a*4.33:f==='anual'?a/12:a; }
+function dToDay(d){ const n=new Date(),c=n.getDate(),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(); return d>=c?d-c:(dim-c)+d; }
+function dToDate(mo,dy){ const n=new Date(); let t=new Date(n.getFullYear(),mo-1,dy); if(t<n)t=new Date(n.getFullYear()+1,mo-1,dy); return Math.ceil((t-n)/864e5); }
+function moTo(mo,dy){ return Math.max(1,Math.ceil(dToDate(mo,dy)/30.44)); }
+function set(id,v){ const e=document.getElementById(id); if(e)e.textContent=v; }
+
+// ══ FX ═══════════════════════════════
+function onFX(){
+  FX=parseFloat(document.getElementById('fxIn').value)||60;
+  document.getElementById('fxEq').textContent=`= RD$${FX.toFixed(2)}`;
+  updateAll();
+}
+
+// ══ TABS ═════════════════════════════
+function goTab(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='dashboard'){renderDash();renderCharts();}
+  if(id==='pagarhoy') renderPH();
+  if(id==='estrategia') renderStrat();
+  if(id==='ahorro') renderSavings();
+  if(id==='proyeccion') renderProj();
+}
+
+// ══ CURRENCY ═════════════════════════
+function setCur(form, cur){
+  window['cur'+form.toUpperCase()]=cur;
+  const forms={if:['ifCurDOP','ifCurUSD','ifAmtLbl'],iu:['iuCurDOP','iuCurUSD','iuAmtLbl'],gf:['gfCurDOP','gfCurUSD','gfAmtLbl'],gu:['guCurDOP','guCurUSD','guAmtLbl'],d:['dCurDOP','dCurUSD','dAmtLbl']};
+  const [dId,uId,lblId]=forms[form];
+  document.getElementById(dId).classList.toggle('sel',cur==='DOP');
+  document.getElementById(uId).classList.toggle('sel',cur==='USD');
+  if(document.getElementById(lblId)) document.getElementById(lblId).textContent=`${form==='d'?'Saldo':'Monto'} (${cur==='USD'?'USD $':'RD$'})`;
+  if(form==='if') prevIF();
+  if(form==='iu') prevIU();
+}
+
+// ══ CATEGORIES ═══════════════════════
+function buildCats(containerId, selId, clickFn){
+  const el=document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML=CATS.map(c=>`<div class="cchip${window[selId]===c.id?' sel':''}" onclick="${clickFn}('${c.id}')">${c.i} ${c.l}</div>`).join('');
+}
+function pickGF(id){ selCatGF=id; buildCats('catGF','selCatGF','pickGF'); }
+function pickGU(id){ selCatGU=id; buildCats('catGU','selCatGU','pickGU'); }
+// init cats
+window.selCatGF='otro'; window.selCatGU='otro';
+buildCats('catGF','selCatGF','pickGF');
+buildCats('catGU','selCatGU','pickGU');
+
+// ══ DEBT TYPE ════════════════════════
+function setDT(t){
+  debtType=t;
+  ['prestamo','tarjeta','impuesto'].forEach(x=>{
+    document.getElementById('dt'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('on',x===t);
+    document.getElementById('df'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=x===t?'block':'none';
+  });
+  const lbl={prestamo:'Préstamo',tarjeta:'Tarjeta',impuesto:'Impuesto'};
+  document.getElementById('dAddBtn').textContent=`✚ Registrar ${lbl[t]}`;
+}
+// init
+document.getElementById('dfTarjeta').style.display='none';
+document.getElementById('dfImpuesto').style.display='none';
+
+// ══ GASTO FIJO RANGE TOGGLE ══════════
+function toggleGFRange(){
+  const t=document.getElementById('gfType').value;
+  document.getElementById('gfAmtWrap').style.display=t==='fijo'?'flex':'none';
+  document.getElementById('gfMinWrap').style.display=t==='rango'?'flex':'none';
+  document.getElementById('gfMaxWrap').style.display=t==='rango'?'flex':'none';
+}
+
+// ══ PREVIEWS ═════════════════════════
+function prevIF(){
+  const amt=parseFloat(document.getElementById('ifAmt').value)||0;
+  const cur=curIF; const freq=document.getElementById('ifFreq').value;
+  const pv=document.getElementById('ifPrev');
+  if(!amt){pv.textContent='';return;}
+  const rdAmt=rd(amt,cur), mo=toMo(rdAmt,freq);
+  pv.textContent=cur==='USD'?`${fUSD(amt)} → ${fRD(rdAmt)} → ${fRD(mo)}/mes`:`${fRD(rdAmt)} → ${fRD(mo)}/mes`;
+}
+function prevIU(){
+  const amt=parseFloat(document.getElementById('iuAmt').value)||0;
+  const cur=curIU;
+  const pv=document.getElementById('iuPrev');
+  if(!amt){pv.textContent='';return;}
+  const rdAmt=rd(amt,cur);
+  pv.textContent=cur==='USD'?`${fUSD(amt)} → ${fRD(rdAmt)}`:`${fRD(rdAmt)}`;
+}
+
+// ══ ADD INCOME FIXED ════════════════
+function addIF(){
+  const name=document.getElementById('ifName').value.trim();
+  const amt=parseFloat(document.getElementById('ifAmt').value);
+  const freq=document.getElementById('ifFreq').value;
+  if(!name){alert('Escribe la descripción.');return;}
+  if(!amt||amt<=0){alert('Ingresa un monto válido.');return;}
+  const amtRD=rd(amt,curIF), mo=toMo(amtRD,freq);
+  incFijos.push({id:Date.now(),name,cur:curIF,amt,amtRD,freq,mo,ts:now()});
+  document.getElementById('ifName').value=''; document.getElementById('ifAmt').value='';
+  document.getElementById('ifPrev').textContent='';
+  renderIncList(); updateAll();
+}
+
+// ══ ADD INCOME ÚNICO ════════════════
+function addIU(){
+  const name=document.getElementById('iuName').value.trim();
+  const amt=parseFloat(document.getElementById('iuAmt').value);
+  const date=document.getElementById('iuDate').value||now().split(' ')[0];
+  if(!name){alert('Escribe la descripción.');return;}
+  if(!amt||amt<=0){alert('Ingresa un monto válido.');return;}
+  const amtRD=rd(amt,curIU);
+  incUnicos.push({id:Date.now(),name,cur:curIU,amt,amtRD,date,ts:now()});
+  document.getElementById('iuName').value=''; document.getElementById('iuAmt').value='';
+  document.getElementById('iuPrev').textContent='';
+  renderIncList(); updateAll();
+}
+
+function renderIncList(){
+  const moTotal=incFijos.reduce((s,i)=>s+i.mo,0);
+  set('incTotalTag',`Mensual recurrente: ${fRD(moTotal)} / ${fUSD(usd(moTotal))}`);
+  const el=document.getElementById('incList');
+  const all=[...incFijos.map(i=>({...i,kind:'fijo'})),...incUnicos.map(i=>({...i,kind:'unico'}))];
+  if(!all.length){el.innerHTML='<div class="empt">Sin ingresos registrados</div>';return;}
+  el.innerHTML=all.map(i=>{
+    const bc=i.kind==='fijo'?'b-green':'b-blue';
+    const lbl=i.kind==='fijo'?i.freq:'único';
+    const moStr=i.kind==='fijo'?`${fRD(i.mo)}/mes`:fRD(i.amtRD);
+    const origStr=i.cur==='USD'?`${fUSD(i.amt)} USD → `:'';
+    return `<div class="eitem">
+      <div class="ico">💵</div>
+      <div class="inf"><div class="iname">${i.name}</div><div class="imeta">${origStr}${fRD(i.amtRD)} · ${lbl} · 📅${i.ts}</div></div>
+      <span class="badge ${bc}">${lbl}</span>
+      <div class="iright"><div class="idop" style="color:var(--green)">${moStr}</div><div class="iusd">${fUSD(usd(i.kind==='fijo'?i.mo:i.amtRD))}</div></div>
+      <button class="xbtn" onclick="delInc(${i.id},'${i.kind}')">🗑</button>
+    </div>`;
+  }).join('');
+}
+function delInc(id,kind){ if(kind==='fijo')incFijos=incFijos.filter(i=>i.id!==id); else incUnicos=incUnicos.filter(i=>i.id!==id); renderIncList(); updateAll(); }
+
+// ══ ADD GASTO FIJO ══════════════════
+function addGF(){
+  const name=document.getElementById('gfName').value.trim();
+  const t=document.getElementById('gfType').value;
+  if(!name){alert('Escribe la descripción.');return;}
+  let amt=0, label='';
+  if(t==='fijo'){
+    const a=parseFloat(document.getElementById('gfAmt').value)||0;
+    if(!a||a<=0){alert('Ingresa un monto.');return;}
+    amt=rd(a,curGF); label=`Fijo: ${curGF==='USD'?fUSD(a)+' USD':fRD(a)}`;
+  } else {
+    const mn=parseFloat(document.getElementById('gfMin').value)||0;
+    const mx=parseFloat(document.getElementById('gfMax').value)||0;
+    if(!mn&&!mx){alert('Ingresa el rango.');return;}
+    amt=rd((mn+mx)/2||mn||mx,curGF);
+    label=`Rango ${fRD(rd(mn,curGF))}–${fRD(rd(mx,curGF))} (prom)`;
+  }
+  expFijos.push({id:Date.now(),name,cat:selCatGF,amt,label,cur:curGF,ts:now()});
+  document.getElementById('gfName').value=''; document.getElementById('gfAmt').value='';
+  document.getElementById('gfMin').value=''; document.getElementById('gfMax').value='';
+  renderExpList(); updateAll();
+}
+
+// ══ ADD GASTO ÚNICO ═════════════════
+function addGU(){
+  const name=document.getElementById('guName').value.trim();
+  const a=parseFloat(document.getElementById('guAmt').value);
+  const date=document.getElementById('guDate').value||now().split(' ')[0];
+  if(!name){alert('Escribe la descripción.');return;}
+  if(!a||a<=0){alert('Ingresa un monto.');return;}
+  const amt=rd(a,curGU);
+  expUnicos.push({id:Date.now(),name,cat:selCatGU,amt,cur:curGU,orig:a,date,ts:now()});
+  document.getElementById('guName').value=''; document.getElementById('guAmt').value='';
+  renderExpList(); updateAll();
+}
+
+function renderExpList(){
+  const fixTotal=expFijos.reduce((s,e)=>s+e.amt,0);
+  set('expTotalTag',`Fijos: ${fRD(fixTotal)}/mes · Únicos este mes: ${fRD(expUnicos.reduce((s,e)=>s+e.amt,0))}`);
+  const el=document.getElementById('expList');
+  const all=[...expFijos.map(e=>({...e,kind:'fijo'})),...expUnicos.map(e=>({...e,kind:'unico'}))];
+  if(!all.length){el.innerHTML='<div class="empt">Sin egresos registrados</div>';return;}
+  // group by cat
+  const bycat={};
+  all.forEach(e=>{ if(!bycat[e.cat])bycat[e.cat]=[]; bycat[e.cat].push(e); });
+  let html='';
+  Object.entries(bycat).forEach(([cat,items])=>{
+    const ci=CMAP[cat]||{i:'📦',l:cat};
+    const sub=items.reduce((s,e)=>s+e.amt,0);
+    html+=`<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;padding:3px 2px;margin-bottom:4px">
+        <span style="font-size:.72rem;font-weight:600;color:var(--tx2)">${ci.i} ${ci.l}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--red)">${fRD(sub)}</span>
+      </div>`;
+    items.forEach(e=>{
+      const kbadge=e.kind==='fijo'?'b-orange':'b-red';
+      html+=`<div class="eitem" style="margin-left:6px">
+        <div class="ico">${ci.i}</div>
+        <div class="inf"><div class="iname">${e.name}</div><div class="imeta">${e.label||fRD(e.amt)} · ${e.kind} · 📅${e.ts}</div></div>
+        <span class="badge ${kbadge}">${e.kind}</span>
+        <div class="iright"><div class="idop" style="color:var(--red)">${fRD(e.amt)}</div><div class="iusd">${fUSD(usd(e.amt))}</div></div>
+        <button class="xbtn" onclick="delExp(${e.id},'${e.kind}')">🗑</button>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+function delExp(id,kind){ if(kind==='fijo')expFijos=expFijos.filter(e=>e.id!==id); else expUnicos=expUnicos.filter(e=>e.id!==id); renderExpList(); updateAll(); }
+
+// ══ ADD DEBT ════════════════════════
+function addDebt(){
+  const name=document.getElementById('dName').value.trim();
+  const balAmt=parseFloat(document.getElementById('dAmt').value);
+  if(!name){alert('Escribe el nombre.');return;}
+  if(!balAmt||balAmt<=0){alert('Ingresa el saldo.');return;}
+  const balance=rd(balAmt,curD);
+  let obj={id:Date.now(),name,type:debtType,balance,cur:curD,balOrig:balAmt,ts:now()};
+  if(debtType==='prestamo'){
+    obj.rate=parseFloat(document.getElementById('dRate').value)||0;
+    obj.minPay=parseFloat(document.getElementById('dMin').value)||0;
+    obj.dueDay=parseInt(document.getElementById('dDia').value)||null;
+  } else if(debtType==='tarjeta'){
+    obj.rate=parseFloat(document.getElementById('tRate').value)||0;
+    obj.minPay=parseFloat(document.getElementById('tMin').value)||0;
+    obj.cutDay=parseInt(document.getElementById('tCorte').value)||null;
+    obj.dueDay=parseInt(document.getElementById('tDue').value)||null;
+    obj.limit=parseFloat(document.getElementById('tLimit').value)||null;
+  } else {
+    obj.rate=0; obj.minPay=0;
+    obj.taxMonth=parseInt(document.getElementById('iMes').value);
+    obj.taxDay=parseInt(document.getElementById('iDia').value)||30;
+    obj.monthlyReserve=obj.balance/moTo(obj.taxMonth,obj.taxDay);
+  }
+  debts.push(obj);
+  document.getElementById('dName').value=''; document.getElementById('dAmt').value='';
+  ['dRate','dMin','dDia','tRate','tMin','tCorte','tDue','tLimit'].forEach(id=>{ if(document.getElementById(id)) document.getElementById(id).value=''; });
+  renderDebtList(); updateAll();
+}
+
+function renderDebtList(){
+  const tot=debts.reduce((s,d)=>s+d.balance,0);
+  set('debtTotalTag',`Total: ${fRD(tot)} · ${fUSD(usd(tot))}`);
+  const el=document.getElementById('debtList');
+  if(!debts.length){el.innerHTML='<div class="empt">Sin deudas registradas</div>';return;}
+  el.innerHTML=debts.map(d=>{
+    const pct=tot>0?(d.balance/tot*100):0;
+    const mi=(d.rate/100/12)*d.balance;
+    const util=d.limit?(d.balance/d.limit*100):null;
+    const bc={prestamo:'b-blue',tarjeta:'b-orange',impuesto:'b-purple'}[d.type]||'b-gray';
+    let pills='';
+    if(d.type==='tarjeta'){
+      if(d.cutDay){const dc=dToDay(d.cutDay);pills+=`<span class="dpill ${dc<=2?'pp-warn':'pp-info'}">✂️ Corte día ${d.cutDay}·${dc}d</span> `;}
+      if(d.dueDay){const dp=dToDay(d.dueDay);const cl=dp<=3?'pp-crit':dp<=7?'pp-warn':'pp-safe';pills+=`<span class="dpill ${cl}">${dp<=3?'🚨':dp<=7?'⚠️':'📅'} Pago día ${d.dueDay}·${dp}d</span>`;}
+    } else if(d.type==='prestamo'&&d.dueDay){
+      const dp=dToDay(d.dueDay);
+      pills+=`<span class="dpill ${dp<=3?'pp-crit':dp<=7?'pp-warn':'pp-safe'}">${dp<=3?'🚨':'📅'} Pago día ${d.dueDay}·${dp}d</span>`;
+    } else if(d.type==='impuesto'){
+      const dd=dToDate(d.taxMonth,d.taxDay);
+      pills+=`<span class="dpill ${dd<=30?'pp-crit':dd<=90?'pp-warn':'pp-purple'}">🏛️ Vence ${d.taxDay} ${MESES[d.taxMonth-1]}·${dd}d</span>`;
+    }
+    if(!pills) pills='<span class="dpill pp-neu">Sin fechas</span>';
+    return `<div class="dcard">
+      <div class="dcard-head">
+        <span style="font-size:1.05rem">${d.type==='tarjeta'?'💳':d.type==='impuesto'?'🏛️':'🏦'}</span>
+        <span class="dcard-name">${d.name}</span>
+        <span class="badge ${bc}">${d.type}</span>
+        <span class="dcard-ts">📅${d.ts}</span>
+        <button class="xbtn" onclick="delDebt(${d.id})">🗑</button>
+      </div>
+      <div class="dcard-body">
+        <div class="dpills">${pills}</div>
+        <div class="dnums">
+          <div class="dnum"><div class="dl">Saldo RD$</div><div class="dv" style="color:var(--orange)">${fRD(d.balance)}</div></div>
+          <div class="dnum"><div class="dl">USD</div><div class="dv" style="color:var(--green)">${fUSD(usd(d.balance))}</div></div>
+          <div class="dnum"><div class="dl">Tasa anual</div><div class="dv" style="color:var(--red)">${fPct(d.rate)}</div></div>
+          <div class="dnum"><div class="dl">Interés/mes</div><div class="dv" style="color:var(--red)">${fRD(mi)}</div></div>
+          <div class="dnum"><div class="dl">Pago mín.</div><div class="dv">${fRD(d.minPay||0)}</div></div>
+          <div class="dnum"><div class="dl">${d.limit?'Utilizac.':d.type==='impuesto'?'Reserva/mes':'% total'}</div>
+            <div class="dv" style="color:${util>70?'var(--red)':'var(--tx2)'}">
+              ${d.limit?fPct(util):d.type==='impuesto'?fRD(d.monthlyReserve||0):fPct(pct)}
+            </div>
+          </div>
+        </div>
+        <div class="dbar"><div class="dbar-fill" style="width:${pct}%"></div></div>
+        <div class="dfoot"><span class="dpct">${fPct(pct)} del total</span>${d.limit?`<span class="dpct">Límite: ${fRD(d.limit)}</span>`:''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function delDebt(id){ debts=debts.filter(d=>d.id!==id); renderDebtList(); updateAll(); }
+
+// ══ TOTALS ════════════════════════════
+function calcTotals(){
+  const totalInc=incFijos.reduce((s,i)=>s+i.mo,0);
+  const totalExp=expFijos.reduce((s,e)=>s+e.amt,0);
+  const totalDebt=debts.reduce((s,d)=>s+d.balance,0);
+  const totalMin=debts.filter(d=>d.type!=='impuesto').reduce((s,d)=>s+d.minPay,0);
+  const taxReserve=debts.filter(d=>d.type==='impuesto').reduce((s,d)=>s+(d.monthlyReserve||0),0);
+  const totalInt=debts.reduce((s,d)=>s+(d.rate/100/12)*d.balance,0);
+  const avail=totalInc-totalExp-totalMin-taxReserve;
+  const dti=totalInc>0?(totalMin/totalInc)*100:0;
+  return{totalInc,totalExp,totalDebt,totalMin,taxReserve,totalInt,avail,dti};
+}
+
+function snowballCalc(extra){
+  const nonTax=debts.filter(d=>d.type!=='impuesto');
+  if(!nonTax.length) return null;
+  const sd=[...nonTax].sort((a,b)=>a.balance-b.balance);
+  let bal=sd.map(d=>d.balance),r=sd.map(d=>d.rate/100/12),mn=sd.map(d=>d.minPay);
+  let paid=new Array(sd.length).fill(null);let m=0;
+  while(bal.some(b=>b>0)&&m<600){
+    m++;let p=extra;
+    for(let i=0;i<bal.length;i++){
+      if(bal[i]<=0){p+=mn[i];continue;}
+      bal[i]+=bal[i]*r[i];
+      if(i===bal.findIndex(b=>b>0)){const pay=Math.min(bal[i],mn[i]+p);p=Math.max(0,pay>mn[i]?p-(pay-mn[i]):p);bal[i]-=pay;}
+      else bal[i]-=Math.min(bal[i],mn[i]);
+      if(bal[i]<=0){bal[i]=0;if(!paid[i])paid[i]=m;}
+    }
+  }
+  return{months:m>=600?null:m,paid,sorted:sd};
+}
+
+// ══ DASHBOARD ════════════════════════
+function renderDash(){
+  const{totalInc,totalExp,totalDebt,totalMin,taxReserve,totalInt,avail,dti}=calcTotals();
+  const ahorro=Math.max(0,avail)*(savPct/100);
+  const sn=snowballCalc(Math.max(0,avail));
+  // stats
+  set('dsFX',`RD$${fxV().toFixed(2)}`);
+  set('dsInc',fRD(totalInc)); set('dsIncUSD',fUSD(usd(totalInc))); set('dsIncSub',incFijos.length+' fijo'+(incFijos.length!==1?'s':'')+(incUnicos.length?` + ${incUnicos.length} único${incUnicos.length!==1?'s':''}`:``));
+  set('dsExp',fRD(totalExp)); set('dsExpUSD',fUSD(usd(totalExp))); set('dsExpSub',expFijos.length+' fijo'+(expFijos.length!==1?'s':''));
+  set('dsDebt',fRD(totalDebt)); set('dsDebtUSD',fUSD(usd(totalDebt))); set('dsDebtSub',debts.length+' deuda'+(debts.length!==1?'s':''));
+  const fEl=document.getElementById('dsFlujo'); fEl.textContent=fRD(avail); set('dsFlujoUSD',fUSD(usd(avail)));
+  set('dsAhorro',fRD(ahorro)); set('dsAhorroUSD',fUSD(usd(ahorro)));
+  set('dsImp',fRD(taxReserve)); set('dsImpUSD',fUSD(usd(taxReserve))); set('dsImpSub',debts.filter(d=>d.type==='impuesto').length+' obligación');
+  set('dsIntMes',fRD(totalInt));
+  // DTI
+  const dtiColor=dti<25?'var(--green)':dti<40?'var(--orange)':'var(--red)';
+  set('dsDTI',`DTI: ${fPct(dti)}`);
+  set('dtiPct',fPct(dti));
+  const df=document.getElementById('dtiFill');
+  if(df){df.style.width=Math.min(100,dti)+'%';df.style.background=dtiColor;}
+  const dp=document.getElementById('dtiPct');
+  if(dp) dp.style.color=dtiColor;
+  // topbar
+  const tbF=document.getElementById('tbFlujo');
+  if(tbF){tbF.textContent=fRD(avail);tbF.className='kv '+(avail>0?'pos':avail<0?'neg':'z');}
+  set('tbDTI',fPct(dti));
+  set('tbInt',fRD(totalInt));
+  // dots
+  const urg=debts.some(d=>d.dueDay&&dToDay(d.dueDay)<=7);
+  ['phDot','dDot'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=urg?'inline-block':'none';});
+  // quick lists
+  const dlI=document.getElementById('dlInc');
+  dlI.innerHTML=!incFijos.length?'<div class="empt">Sin ingresos</div>':[...incFijos].sort((a,b)=>b.mo-a.mo).slice(0,4).map(i=>`<div class="eitem"><div class="ico">💵</div><div class="inf"><div class="iname">${i.name}</div></div><div class="iright"><div class="idop" style="color:var(--green)">${fRD(i.mo)}/mes</div></div></div>`).join('');
+  const dlE=document.getElementById('dlExp');
+  dlE.innerHTML=!expFijos.length?'<div class="empt">Sin egresos</div>':[...expFijos].sort((a,b)=>b.amt-a.amt).slice(0,4).map(e=>{const ci=CMAP[e.cat]||{i:'📦'};return`<div class="eitem"><div class="ico">${ci.i}</div><div class="inf"><div class="iname">${e.name}</div></div><div class="iright"><div class="idop" style="color:var(--red)">${fRD(e.amt)}/mes</div></div></div>`;}).join('');
+}
+
+// ══ CHARTS ════════════════════════════
+let charts={};
+function destroyC(id){ if(charts[id]){charts[id].destroy();delete charts[id];} }
+const CLR=['#5b8af5','#2ecc8a','#f05252','#f59e0b','#a855f7','#ec4899','#22d3ee','#fbbf24'];
+Chart.defaults.color='#8890b8';
+
+function renderCharts(){
+  const{totalInc,totalExp,totalMin,taxReserve,avail}=calcTotals();
+  // FLOW
+  destroyC('flow');
+  const cf=document.getElementById('cFlow');
+  if(cf){const savAmt=Math.max(0,avail)*(savPct/100);
+    charts['flow']=new Chart(cf,{type:'bar',data:{labels:['Ingresos','Egresos Fijos','Pago Deudas','Fiscal','Ahorro','Libre'],
+      datasets:[{data:[totalInc,totalExp,totalMin,taxReserve,savAmt,Math.max(0,avail-savAmt)],
+        backgroundColor:['rgba(46,204,138,.8)','rgba(240,82,82,.8)','rgba(245,158,11,.8)','rgba(168,85,247,.8)','rgba(240,165,0,.8)','rgba(91,138,245,.8)'],
+        borderRadius:5,borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{y:{ticks:{callback:v=>fRD(v),font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  }
+  // DEBT DONUT
+  destroyC('debt');
+  const cd=document.getElementById('cDebt');
+  if(cd&&debts.length){
+    charts['debt']=new Chart(cd,{type:'doughnut',data:{
+      labels:debts.map(d=>d.name),datasets:[{data:debts.map(d=>d.balance),backgroundColor:CLR.slice(0,debts.length),borderWidth:2,borderColor:'#141722'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'right',labels:{font:{size:10},padding:8}}}}});
+  }
+  // CATS
+  destroyC('cats');
+  const cc=document.getElementById('cCats');
+  if(cc&&expFijos.length){
+    const bycat={};expFijos.forEach(e=>{bycat[e.cat]=(bycat[e.cat]||0)+e.amt;});
+    const keys=Object.keys(bycat);
+    charts['cats']=new Chart(cc,{type:'doughnut',data:{
+      labels:keys.map(k=>(CMAP[k]||{i:'📦',l:k}).i+' '+(CMAP[k]||{l:k}).l),
+      datasets:[{data:keys.map(k=>bycat[k]),backgroundColor:CLR.slice(0,keys.length),borderWidth:2,borderColor:'#141722'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right',labels:{font:{size:10},padding:6}}}}});
+  }
+  // RATES
+  destroyC('rates');
+  const cr=document.getElementById('cRates');
+  if(cr&&debts.filter(d=>d.rate>0).length){
+    const sd=[...debts].filter(d=>d.rate>0).sort((a,b)=>b.rate-a.rate);
+    charts['rates']=new Chart(cr,{type:'bar',data:{labels:sd.map(d=>d.name),
+      datasets:[{data:sd.map(d=>d.rate),backgroundColor:sd.map(d=>d.rate>30?'rgba(240,82,82,.8)':d.rate>18?'rgba(245,158,11,.8)':'rgba(91,138,245,.8)'),borderRadius:5}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+        scales:{x:{ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+  }
+}
+
+// ══ PAGAR HOY ════════════════════════
+function renderPH(){
+  const n=new Date();
+  set('phSub',`${DIAS_ES[n.getDay()]}, ${n.getDate()} de ${MESES[n.getMonth()]} ${n.getFullYear()} · Día ${n.getDate()} del mes`);
+  const el=document.getElementById('phContent');
+  if(!debts.length){el.innerHTML='<div class="empt">Registra deudas para ver el análisis de pagos</div>';return;}
+  const crit=[],warn=[],cut=[],up=[],safe=[];
+  debts.forEach(d=>{const a=analD(d);({critical:crit,warning:warn,cut,upcoming:up,safe}[a.sev]||safe).push({d,a});});
+  let html='';
+  if(crit.length){html+=sdH('🚨 Pagar HOY — Urgente');crit.forEach(({d,a})=>html+=pC(d,a,'pc-crit','b-red'));}
+  if(warn.length){html+=sdH('⚠️ Esta semana');warn.forEach(({d,a})=>html+=pC(d,a,'pc-warn','b-orange'));}
+  if(cut.length){html+=sdH('✂️ Corte inminente — No gastes más');cut.forEach(({d,a})=>html+=pC(d,a,'pc-info','b-blue'));}
+  if(up.length){html+=sdH('📅 Próximos 15 días');up.forEach(({d,a})=>html+=pC(d,a,'pc-info','b-blue'));}
+  if(safe.length){html+=sdH('✅ Al día');safe.forEach(({d,a})=>html+=pC(d,a,'pc-ok','b-green'));}
+  html+=vTable();html+=gRec(crit,warn,cut);
+  el.innerHTML=html;
+}
+
+function analD(d){
+  const dtp=d.dueDay!=null?dToDay(d.dueDay):null;
+  const dtc=d.cutDay!=null?dToDay(d.cutDay):null;
+  const mi=(d.rate/100/12)*d.balance;
+  const di=(d.rate/100/365)*d.balance;
+  let sev='safe',msgs=[],action='';
+  if(d.type==='impuesto'){
+    const dd=dToDate(d.taxMonth,d.taxDay);
+    sev=dd<=30?'critical':dd<=90?'warning':'safe';
+    msgs.push(`Vence el <strong>${d.taxDay} de ${MESES[d.taxMonth-1]}</strong> — ${dd} días. Aparta <strong>${fRD(d.monthlyReserve||0)}/mes</strong>.`);
+    action=`Reserva ${fRD(d.monthlyReserve||0)} este mes.`;
+    return{sev,msgs,action,mi:0};
+  }
+  if(dtp!=null){
+    if(dtp===0){sev='critical';msgs.push(`<span style="color:var(--red);font-weight:600">🚨 HOY vence el pago.</span>`);action=`Pagar <strong>${fRD(d.minPay)}</strong> HOY.`;}
+    else if(dtp<=3){sev='critical';msgs.push(`<span style="color:var(--red);font-weight:600">⚠️ ${dtp} día${dtp>1?'s':''} para el vencimiento</span> (día ${d.dueDay}).`);action=`Pagar <strong>${fRD(d.minPay)}</strong> antes del día ${d.dueDay}.`;}
+    else if(dtp<=7){sev='warning';msgs.push(`<span style="color:var(--orange);font-weight:600">⏰ Vence en ${dtp} días</span> (día ${d.dueDay}).`);action=`Agenda ${fRD(d.minPay)} esta semana.`;}
+    else if(dtp<=15){sev='upcoming';msgs.push(`Vence en ${dtp} días (día ${d.dueDay}).`);action=`Sin urgencia. Ten ${fRD(d.minPay)} listos.`;}
+    else{msgs.push(`Próximo pago en ${dtp} días (día ${d.dueDay}).`);}
+  }
+  if(dtc!=null){
+    if(dtc<=3){if(sev==='safe')sev='cut';msgs.push(`<span style="color:var(--accent);font-weight:600">✂️ Corte en ${dtc} día${dtc>1?'s':''}</span> (día ${d.cutDay}). No hagas compras.`);if(!action)action=`No uses esta tarjeta por ${dtc} días.`;}
+    else if(dtc<=7) msgs.push(`Corte en ${dtc} días (día ${d.cutDay}).`);
+  }
+  if(d.rate>36) msgs.push(`<span style="color:var(--red)">Tasa muy alta: ${fPct(d.rate)}/año</span> — ${fRD(di)}/día en intereses.`);
+  if(d.limit&&d.balance/d.limit>0.7) msgs.push(`<span style="color:var(--orange)">Utilización al ${(d.balance/d.limit*100).toFixed(0)}%</span> del límite.`);
+  if(!action) action=dtp!=null?`Pago en ${dtp} días.`:'Sin fechas configuradas.';
+  return{sev,msgs,action,mi};
+}
+
+const SEVMAP={'critical':'critical','warning':'warning','cut':'cut','upcoming':'upcoming','safe':'safe'};
+function sortedSev(arr){ return arr.sort((a,b)=>{const o={critical:0,warning:1,cut:2,upcoming:3,safe:4};return(o[a.a.sev]||4)-(o[b.a.sev]||4);}); }
+
+function pC(d,a,cc,bc){
+  const lbl={critical:'🚨 URGENTE',warning:'⏰ ESTA SEMANA',cut:'✂️ CORTE PRÓXIMO',upcoming:'📅 PRÓXIMAMENTE',safe:'✅ AL DÍA'}[a.sev]||'AL DÍA';
+  return `<div class="pc ${cc}">
+    <div class="pc-top"><span class="pc-name">${d.type==='impuesto'?'🏛️':d.type==='tarjeta'?'💳':'🏦'} ${d.name}</span><span class="badge ${bc}">${lbl}</span></div>
+    <div class="pc-txt">${a.msgs.map(m=>`• ${m}`).join('<br>')}${a.action?`<br><br>👉 <strong>Acción:</strong> ${a.action}`:''}</div>
+    <div class="pc-foot">
+      <div class="pcs"><div class="psl">Saldo</div><div class="psv" style="color:var(--orange)">${fRD(d.balance)}</div></div>
+      <div class="pcs"><div class="psl">USD</div><div class="psv" style="color:var(--green)">${fUSD(usd(d.balance))}</div></div>
+      <div class="pcs"><div class="psl">Pago mín.</div><div class="psv">${fRD(d.minPay||0)}</div></div>
+      <div class="pcs"><div class="psl">Interés/mes</div><div class="psv" style="color:var(--red)">${fRD(a.mi)}</div></div>
+      ${d.dueDay!=null?`<div class="pcs"><div class="psl">Vence día</div><div class="psv">${d.dueDay}</div></div>`:''}
+      ${d.cutDay!=null?`<div class="pcs"><div class="psl">Corte día</div><div class="psv">${d.cutDay}</div></div>`:''}
+    </div>
+  </div>`;
+}
+
+function vTable(){
+  const rows=[
+    ...debts.filter(d=>d.dueDay&&d.type!=='impuesto').map(d=>{const dl=dToDay(d.dueDay);return{name:d.name,due:`Día ${d.dueDay} (${dl}d)`,bal:d.balance,pago:d.minPay,rate:d.rate,days:dl};}),
+    ...debts.filter(d=>d.type==='impuesto').map(d=>{const dd=dToDate(d.taxMonth,d.taxDay);return{name:'🏛️ '+d.name,due:`${d.taxDay} ${MESES[d.taxMonth-1]} (${dd}d)`,bal:d.balance,pago:d.monthlyReserve||0,rate:0,days:dd};})
+  ].sort((a,b)=>a.days-b.days);
+  if(!rows.length) return '';
+  return `${sdH('📊 Tabla de vencimientos')}
+  <div class="panel"><div class="pbody" style="padding:8px;overflow-x:auto"><table class="tbl">
+    <thead><tr><th>Obligación</th><th>Próx. vencimiento</th><th>Saldo RD$</th><th>USD</th><th>Pago/Reserva</th><th>Tasa</th></tr></thead>
+    <tbody>${rows.map(r=>{const c=r.days<=3?'var(--red)':r.days<=7?'var(--orange)':'var(--tx2)';return`<tr><td class="tn">${r.name}</td><td style="color:${c};font-weight:600">${r.due}</td><td style="color:var(--orange)">${fRD(r.bal)}</td><td style="color:var(--green)">${fUSD(usd(r.bal))}</td><td>${fRD(r.pago)}</td><td>${r.rate>0?fPct(r.rate):'—'}</td></tr>`;}).join('')}
+    </tbody>
+  </table></div></div>`;
+}
+
+function gRec(crit,warn,cut){
+  const{avail,taxReserve}=calcTotals();
+  const urg=[...crit,...warn].reduce((s,{d})=>s+(d.minPay||0),0);
+  let t='';
+  if(crit.length) t+=`<strong style="color:var(--red)">${crit.length} pago${crit.length>1?'s':''} urgente${crit.length>1?'s':''}</strong>: ${crit.map(({d})=>d.name).join(', ')}. Paga inmediatamente.<br><br>`;
+  if(warn.length) t+=`<strong style="color:var(--orange)">${warn.length} pago${warn.length>1?'s':''}</strong> vence${warn.length===1?'':'n'} esta semana.<br><br>`;
+  if(cut.length) t+=`Corte inminente en: <strong>${cut.map(({d})=>d.name).join(', ')}</strong>. No hagas compras nuevas.<br><br>`;
+  if(taxReserve>0) t+=`Reserva fiscal recomendada: <strong>${fRD(taxReserve)}/mes</strong> ya descontada del flujo.<br><br>`;
+  if(!crit.length&&!warn.length&&!cut.length) t+=`<strong style="color:var(--green)">✅ Estás al día.</strong> Aprovecha para pagar extra a la deuda con mayor tasa.<br><br>`;
+  if(urg>0){t+=`Necesitas <strong>${fRD(urg)}</strong> urgente. `;t+=avail>=urg?`Tienes <strong style="color:var(--green)">${fRD(avail)}</strong> disponible.`:`<strong style="color:var(--red)">⚠️ Tu flujo (${fRD(avail)}) no alcanza (${fRD(urg)}).</strong>`;}
+  return `${sdH('💡 Recomendación de hoy')}<div class="alert a-blue"><div class="atitle">Plan de acción — ${new Date().getDate()} de ${MESES[new Date().getMonth()]}</div><div class="abody">${t}</div></div>`;
+}
+
+function sdH(t){return `<div class="sdiv"><span>${t}</span></div>`;}
+
+// ══ ESTRATEGIA ════════════════════════
+function setStrat(s){
+  strat=s;
+  document.getElementById('bSnow').classList.toggle('on',s==='snowball');
+  document.getElementById('bAval').classList.toggle('on',s==='avalanche');
+  renderStrat();
+}
+
+function renderStrat(){
+  const{avail,taxReserve,totalInt}=calcTotals();
+  const extra=Math.max(0,avail)+(parseFloat(document.getElementById('extraPay').value)||0);
+  const el=document.getElementById('stratContent');
+  const nonTax=debts.filter(d=>d.type!=='impuesto');
+  if(!nonTax.length){el.innerHTML='<div class="empt">Agrega préstamos o tarjetas para ver la estrategia</div>';return;}
+  let sd=[...nonTax].sort(strat==='snowball'?(a,b)=>a.balance-b.balance:(a,b)=>b.rate-a.rate);
+  let bal=sd.map(d=>d.balance),r=sd.map(d=>d.rate/100/12),mn=sd.map(d=>d.minPay);
+  let paid=new Array(sd.length).fill(null);let m=0;
+  while(bal.some(b=>b>0)&&m<600){
+    m++;let p=extra;
+    for(let i=0;i<bal.length;i++){
+      if(bal[i]<=0){p+=mn[i];continue;}
+      bal[i]+=bal[i]*r[i];
+      if(i===bal.findIndex(b=>b>0)){const pay=Math.min(bal[i],mn[i]+p);p=Math.max(0,pay>mn[i]?p-(pay-mn[i]):p);bal[i]-=pay;}
+      else bal[i]-=Math.min(bal[i],mn[i]);
+      if(bal[i]<=0){bal[i]=0;if(!paid[i])paid[i]=m;}
+    }
+  }
+  const items=sd.map((d,i)=>{const mo=paid[i];const t=mo?(Math.floor(mo/12)>0?Math.floor(mo/12)+'a ':'')+(mo%12)+'m':'+50a';
+    return `<div class="sitem"><div class="sn ${i===0?'f':''}">${i+1}</div><div class="sinfo"><div class="sname">${d.name}</div><div class="sdet">${fRD(d.balance)} · ${fPct(d.rate)} · mín ${fRD(d.minPay)}</div></div><div class="st">${t}</div></div>`;
+  }).join('');
+  const tm=m>=600?null:m;
+  const tt=tm?(Math.floor(tm/12)>0?Math.floor(tm/12)+' años ':'')+(tm%12)+' meses':'Más de 50 años';
+  // impuesto section
+  const impDebt=debts.filter(d=>d.type==='impuesto');
+  let impSection='';
+  if(impDebt.length){
+    impSection=`${sdH('🏛️ Impuestos / Pagos anuales')}`+impDebt.map(d=>{const dd=dToDate(d.taxMonth,d.taxDay);return`<div class="pc pc-purple"><div class="pc-top"><span class="pc-name">🏛️ ${d.name}</span><span class="badge b-purple">${dd}d</span></div><div class="pc-txt">Vence ${d.taxDay} de ${MESES[d.taxMonth-1]} · Total: <strong>${fRD(d.balance)}</strong><br>👉 Aparta <strong>${fRD(d.monthlyReserve||0)}/mes</strong> para llegar sin estrés.</div></div>`;}).join('');
+  }
+  el.innerHTML=`<div class="panel"><div class="phead"><h3>${strat==='snowball'?'Snowball ❄️':'Avalanche 🌊'}</h3><span class="ptag">Extra: ${fRD(extra)}/mes</span></div><div class="pbody">${items}</div></div>
+  ${impSection}
+  <div class="alert a-blue"><div class="atitle">📊 Con ${fRD(extra)}/mes extra → libre de deudas en ${tt}</div><div class="abody">
+    Pagas <strong>${fRD(totalInt)}/mes en intereses</strong> (${fUSD(usd(totalInt))}/mes). Cada peso extra al principal reduce esta cifra directamente.
+    ${taxReserve>0?`<br><br>🏛️ Reservando <strong>${fRD(taxReserve)}/mes</strong> para impuestos.`:''}
+    <br><br>${extra<1?'⚠️ Sin excedente. Reduce egresos para liberar capital.':
+    `✅ <strong>${fRD(extra)}</strong> disponibles → aplícalos a la deuda #1.`}
+  </div></div>`;
+}
+
+// ══ AHORRO ════════════════════════════
+function updateSavPct(){
+  savPct=parseInt(document.getElementById('savPct').value)||50;
+  set('savPctVal',savPct+'%');
+  renderSavings();renderDash();renderCharts();
+}
+
+function addGoal(){
+  const name=document.getElementById('goalName').value.trim();
+  const target=parseFloat(document.getElementById('goalTarget').value)||0;
+  const saved=parseFloat(document.getElementById('goalSaved').value)||0;
+  if(!name||!target){alert('Completa nombre y meta.');return;}
+  goals.push({id:Date.now(),name,target,saved});
+  document.getElementById('goalName').value='';document.getElementById('goalTarget').value='';document.getElementById('goalSaved').value='';
+  renderGoalList(); updateAll();
+}
+
+function renderGoalList(){
+  set('savGoalTag',goals.length+' meta'+(goals.length!==1?'s':''));
+  const el=document.getElementById('goalList');
+  if(!goals.length){el.innerHTML='<div class="empt">Sin metas de ahorro</div>';return;}
+  el.innerHTML=goals.map(g=>{
+    const pct=g.target>0?Math.min(100,(g.saved/g.target)*100):0;
+    const remain=Math.max(0,g.target-g.saved);
+    const{avail}=calcTotals();
+    const mo=avail*(savPct/100);
+    const moNeeded=remain>0&&mo>0?Math.ceil(remain/mo):null;
+    return `<div class="goal-item">
+      <div style="font-size:1.1rem">🎯</div>
+      <div class="goal-info">
+        <div class="goal-name">${g.name}</div>
+        <div class="goal-meta">Meta: ${fRD(g.target)} · Ahorrado: ${fRD(g.saved)} · Falta: ${fRD(remain)}${moNeeded?` · ~${moNeeded} meses`:''}</div>
+        <div class="goal-prog"><div class="goal-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;color:var(--gold)">${pct.toFixed(0)}%</div>
+        <div style="font-size:.61rem;color:var(--tx2)">${fRD(g.saved)}</div>
+      </div>
+      <button class="xbtn" onclick="delGoal(${g.id})">🗑</button>
+    </div>`;
+  }).join('');
+}
+function delGoal(id){goals=goals.filter(g=>g.id!==id);renderGoalList();renderSavings();}
+
+function renderSavings(){
+  const{totalInc,totalExp,totalMin,taxReserve,avail}=calcTotals();
+  const flujo=Math.max(0,avail);
+  const ahorrar=flujo*(savPct/100);
+  const noAhorrar=flujo-ahorrar;
+  const el=document.getElementById('savSummary');
+  const emFund=parseFloat(document.getElementById('emFund')?.value)||0;
+  const emPct=emFund>0?Math.min(100,(ahorrar/emFund)*100*1):null; // meses
+  const moParaEm=emFund>0&&ahorrar>0?Math.ceil(emFund/ahorrar):null;
+
+  el.innerHTML=`
+  <div class="panel" style="margin-bottom:14px">
+    <div class="phead"><h3>Resumen de Ahorro</h3><span class="ptag">${savPct}% del flujo libre</span></div>
+    <div class="pbody">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <div style="flex:1">
+          <div style="margin-bottom:12px">
+            <div style="font-size:.62rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">Flujo libre mensual</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--cyan)">${fRD(flujo)} <span style="font-size:.7rem;color:var(--green)">${fUSD(usd(flujo))}</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:12px">
+              <div style="font-size:.6rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">💰 A Ahorrar (${savPct}%)</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--gold)">${fRD(ahorrar)}</div>
+              <div style="font-size:.62rem;color:var(--green);font-family:'JetBrains Mono',monospace;margin-top:2px">${fUSD(usd(ahorrar))}</div>
+            </div>
+            <div style="background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:12px">
+              <div style="font-size:.6rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">💸 Disponible libre</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent)">${fRD(noAhorrar)}</div>
+              <div style="font-size:.62rem;color:var(--green);font-family:'JetBrains Mono',monospace;margin-top:2px">${fUSD(usd(noAhorrar))}</div>
+            </div>
+          </div>
+        </div>
+        <div style="width:160px;flex-shrink:0">
+          <canvas id="savChart" width="160" height="160"></canvas>
+        </div>
+      </div>
+      ${emFund>0?`<div class="alert a-gold" style="margin-top:12px"><div class="atitle">Fondo de emergencia: ${fRD(emFund)}</div><div class="abody">Ahorrando <strong>${fRD(ahorrar)}/mes</strong> lo alcanzas en aproximadamente <strong>${moParaEm} meses</strong>.</div></div>`:''}
+      <div class="alert ${flujo>0?'a-green':'a-red'}" style="margin-top:10px">
+        <div class="atitle">${flujo>0?`✅ Tienes ${fRD(flujo)} de flujo libre`:flujo===0?`⚠️ Flujo cero`:'🚨 Flujo negativo'}</div>
+        <div class="abody">Ingreso: <strong>${fRD(totalInc)}</strong> − Egresos fijos: <strong>${fRD(totalExp)}</strong> − Pagos mínimos: <strong>${fRD(totalMin)}</strong> − Reserva fiscal: <strong>${fRD(taxReserve)}</strong> = <strong>${fRD(avail)}</strong><br>Del flujo positivo, el ${savPct}% (${fRD(ahorrar)}) va al ahorro.</div>
+      </div>
+    </div>
+  </div>`;
+  // donut chart
+  setTimeout(()=>{
+    const sc=document.getElementById('savChart');
+    if(!sc) return;
+    destroyC('sav');
+    charts['sav']=new Chart(sc,{type:'doughnut',data:{
+      labels:['Egresos fijos','Pagos deuda','Fiscal','Ahorro','Libre'],
+      datasets:[{data:[totalExp,totalMin,taxReserve,ahorrar,noAhorrar],backgroundColor:['rgba(240,82,82,.8)','rgba(245,158,11,.8)','rgba(168,85,247,.8)','rgba(240,165,0,.8)','rgba(91,138,245,.8)'],borderWidth:2,borderColor:'#141722'}]},
+      options:{responsive:false,cutout:'60%',plugins:{legend:{display:false}}}});
+  },50);
+  renderGoalList();
+}
+
+// ══ PROYECCIÓN ═══════════════════════
+function renderProj(){
+  const n=new Date();
+  const el=document.getElementById('projContent');
+  const{totalInc,totalMin,taxReserve,avail}=calcTotals();
+  if(!debts.length&&!incFijos.length){el.innerHTML='<div class="empt">Registra ingresos y deudas para ver la proyección</div>';return;}
+
+  let html='';
+  [30,60,90].forEach(days=>{
+    html+=`${sdH(`📅 Próximos ${days} días`)}`;
+    const end=new Date(n);end.setDate(end.getDate()+days);
+    let events=[];
+    // deudas con día de pago
+    debts.filter(d=>d.dueDay&&d.type!=='impuesto').forEach(d=>{
+      let cur=new Date(n);
+      for(let m=0;m<3;m++){
+        const t=new Date(cur.getFullYear(),cur.getMonth()+m,d.dueDay);
+        if(t>=n&&t<=end) events.push({date:t,name:d.name,type:'pago',amt:d.minPay,icon:'💳',color:'var(--orange)'});
+      }
+    });
+    // impuestos
+    debts.filter(d=>d.type==='impuesto').forEach(d=>{
+      const t=new Date(n.getFullYear(),d.taxMonth-1,d.taxDay);
+      if(t<n) t.setFullYear(n.getFullYear()+1);
+      if(t<=end) events.push({date:t,name:d.name,type:'impuesto',amt:d.balance,icon:'🏛️',color:'var(--purple)'});
+    });
+    // ingresos esperados
+    incFijos.forEach(i=>{
+      const daysInc=i.freq==='quincenal'?15:i.freq==='semanal'?7:30;
+      let cur=new Date(n);cur.setDate(cur.getDate()+daysInc);
+      while(cur<=end){events.push({date:new Date(cur),name:i.name,type:'ingreso',amt:i.mo/( i.freq==='quincenal'?2:i.freq==='semanal'?4.33:1),icon:'💵',color:'var(--green)'});cur.setDate(cur.getDate()+daysInc);}
+    });
+    events.sort((a,b)=>a.date-b.date);
+    let balance=avail;
+    let flow=events.reduce((s,e)=>s+(e.type==='ingreso'?e.amt:-e.amt),0);
+    if(!events.length){html+=`<div class="empt">Sin eventos en los próximos ${days} días</div>`;return;}
+    html+=events.slice(0,8+(days===90?4:0)).map(e=>{
+      const dateStr=`${e.date.getDate()}/${e.date.getMonth()+1}`;
+      return`<div class="flow-item"><div class="flow-date" style="color:${e.color}">${dateStr}</div><div class="flow-info"><div class="flow-name">${e.icon} ${e.name}</div><div class="flow-type">${e.type}</div></div><div class="flow-amt" style="color:${e.type==='ingreso'?'var(--green)':'var(--red)'}">${e.type==='ingreso'?'+':'−'}${fRD(e.amt)}</div></div>`;
+    }).join('');
+    const netColor=flow>0?'var(--green)':flow<0?'var(--red)':'var(--tx2)';
+    html+=`<div style="display:flex;justify-content:space-between;padding:8px 13px;background:var(--s2);border:1px solid var(--b1);border-radius:8px;margin-top:5px">
+      <span style="font-size:.72rem;font-weight:700;color:var(--tx2)">Balance neto ${days}d</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:700;color:${netColor}">${flow>=0?'+':''}${fRD(flow)}</span>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+// ══ UPDATE ALL ═══════════════════════
+function updateAll(){
+  renderDash(); renderCharts();
+  renderIncList(); renderExpList(); renderDebtList();
+}
+
+// ══ INIT ═════════════════════════════
+updateAll();
+</script>
+</body>
+</html>
